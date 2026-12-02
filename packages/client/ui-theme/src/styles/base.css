@@ -37,3 +37,12 @@ body {
 [data-dsh-automatic-focus]:focus:focus-visible {
   outline: none;
 }
+
+/* Authored prose may be written in a right-to-left script. Such a block
+ * inherits the shell's left-to-right direction otherwise, and the
+ * bidirectional algorithm then places its trailing punctuation at the left edge
+ * of the line. Each block resolves its own direction from its first strong
+ * character, which leaves the interface direction untouched. */
+:is(p, li, dt, dd, blockquote, figcaption, caption, td, th, h1, h2, h3, h4, h5, h6) {
+  unicode-bidi: plaintext;
+}
