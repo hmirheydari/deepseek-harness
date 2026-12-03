@@ -39,10 +39,14 @@ body {
 }
 
 /* Authored prose may be written in a right-to-left script. Such a block
- * inherits the shell's left-to-right direction otherwise, and the
- * bidirectional algorithm then places its trailing punctuation at the left edge
- * of the line. Each block resolves its own direction from its first strong
- * character, which leaves the interface direction untouched. */
+ * inherits the shell's left-to-right direction otherwise, and the bidirectional
+ * algorithm then places its trailing punctuation at the left edge of the line.
+ *
+ * The direction itself is decided in JavaScript and written on the block as
+ * `dir`: `unicode-bidi: plaintext` (and `dir="auto"`) resolve a paragraph from
+ * its first strong character, so a sentence opening with a path, an identifier,
+ * or a number would still mirror. ui-bidi owns that rule; this sheet only
+ * declares the alignment such a block follows. */
 :is(p, li, dt, dd, blockquote, figcaption, caption, td, th, h1, h2, h3, h4, h5, h6) {
-  unicode-bidi: plaintext;
+  text-align: inherit;
 }
