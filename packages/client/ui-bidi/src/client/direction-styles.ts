@@ -18,6 +18,13 @@
  * resolves from that cell's own direction, so one Latin cell — `AGPL` or a
  * version number — would align left while its Persian neighbours align right, and
  * the column would read ragged. Cells inherit the edge their table chose.
+ *
+ * That inherit rule excludes the elements this plugin marks itself. `:is()` takes
+ * the specificity of its most specific argument, so it outweighs the marked rule
+ * below; without the exclusion a marked heading would inherit the surrounding
+ * left edge and never reach its own `start`. A marked element already chose its
+ * edge, so it must not be told to inherit one. Table cells are never marked — the
+ * walk skips them — so excluding marked elements leaves columns as intended.
  * @module
  */
 
@@ -31,10 +38,10 @@ const MARK = 'data-dsh-bidi'
  */
 export function directionStyles(selector: string): string {
   return `
-:is(p, li, dt, dd, blockquote, figcaption, caption, summary,
+${selector} :is(p, li, dt, dd, blockquote, figcaption, caption, summary,
     td, th, h1, h2, h3, h4, h5, h6,
     [role='paragraph'], [role='heading'], [role='listitem'],
-    [role='cell'], [role='columnheader'], [role='rowheader']) {
+    [role='cell'], [role='columnheader'], [role='rowheader']):not([${MARK}]) {
   text-align: inherit;
 }
 

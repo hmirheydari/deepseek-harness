@@ -40,7 +40,7 @@ export function installDirectionMarks(ctx: Context): void {
      * @param element - a markable element whose own text content decides.
      */
     const decide = (element: Element): void => {
-      const text = element.textContent ?? ''
+      const text = element.textContent
       // Streaming appends to one text node, so the direction chosen from the first
       // words can be wrong once the rest of the sentence arrives; an unchanged
       // string is the only safe reason to skip the recount.
@@ -105,18 +105,15 @@ export function installDirectionMarks(ctx: Context): void {
     root.setAttribute(ROOT_ATTRIBUTE, '')
     document.head.append(sheet)
 
-    // A very early activation can precede the body, so the sweep waits for the
-    // parsed document instead of throwing.
+    // The plugin runs after the document has parsed a body; the observer starts
+    // on it directly instead of waiting for an event that already fired.
     const start = (): void => {
-      if (document.body === null) return
       sweep(document.body)
       observer.observe(document.body, { childList: true, subtree: true, characterData: true })
     }
-    if (document.body !== null) start()
-    else document.addEventListener('DOMContentLoaded', start, { once: true })
+    start()
 
     return () => {
-      document.removeEventListener('DOMContentLoaded', start)
       observer.disconnect()
       for (const element of marked) {
         element.removeAttribute('dir')
