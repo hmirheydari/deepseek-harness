@@ -175,8 +175,9 @@ describe('pi-ai request context conversion', () => {
       }),
     ]), imageContext(attachments))
 
+    // The leading user message carries only empty text, so it resolves to no
+    // content and is not sent; the image-bearing user message still is.
     expect(context.messages).toEqual([
-      { role: 'user', content: [], timestamp: 0 },
       expect.objectContaining({ role: 'assistant' }),
       {
         role: 'user',
@@ -490,8 +491,11 @@ describe('pi-ai request context conversion', () => {
     expect(replayed.messages).toEqual(expected)
     expect(readImageRequest).toHaveBeenCalledTimes(2)
   })
-  it('keeps empty text-only users while separating result-only messages', () => {
+  it('drops an empty user message while separating result-only messages', () => {
     const callId = brandString<ToolCallId>('unknown-call')
+    // An empty user message is the durable marker for an accepted prompt retry;
+    // it stays in the Session log but carries nothing for the model, and some
+    // providers reject an empty `content`, so it is not sent.
     expect(toPiContext(request([
       user([]),
       history('assistant', [
@@ -501,10 +505,18 @@ describe('pi-ai request context conversion', () => {
       createToolResultMessage({ callId, content: [{ type: 'text', text: 'result' }], isError: false }),
     ]))).toMatchObject({
       messages: [
-        { role: 'user', content: [] },
         { role: 'assistant' },
         { role: 'toolResult', toolName: 'unknown' },
       ],
+    })
+  })
+
+  it('keeps a user message that carries text beside an empty one', () => {
+    expect(toPiContext(request([
+      user([]),
+      user([{ type: 'text', text: 'ادامه بده' }]),
+    ]))).toMatchObject({
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'ادامه بده' }] }],
     })
   })
 
