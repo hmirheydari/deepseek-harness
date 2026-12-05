@@ -234,7 +234,13 @@ function textOnlyContext(
       messages.push(toolResultOf(message, toolNames, textBlocks(message.content)))
       continue
     }
-    messages.push({ role: 'user', content: textBlocks(message.content), timestamp: 0 })
+    const content = textBlocks(message.content)
+    // A user message with no text carries nothing for the model. The harness
+    // records one as the durable marker for an accepted prompt retry, and some
+    // providers reject an empty `content` outright, so it stays in the log and
+    // out of the request.
+    if (content.length === 0) continue
+    messages.push({ role: 'user', content, timestamp: 0 })
   }
   return piContext(split.systemPrompt, options, messages)
 }
@@ -373,6 +379,9 @@ async function toPiContextWithImages(
       continue
     }
     const content = userContent(message.content, requestImages, resolveImageAccess)
+    // Same rule as the text-only path: a user message that resolves to nothing
+    // carries no text and no image, so the provider receives no message for it.
+    if (content.length === 0) continue
     messages.push({ role: 'user', content, timestamp: 0 })
   }
 

@@ -282,6 +282,9 @@
     - id: ui-theme
       name: '@deepseek-ai/dsh-client-ui-theme'
 
+    - id: ui-bidi
+      name: '@deepseek-ai/dsh-client-ui-bidi'
+
     - id: locale
       name: '@deepseek-ai/dsh-client-locale'
 
